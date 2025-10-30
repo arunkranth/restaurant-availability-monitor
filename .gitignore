@@ -1,0 +1,56 @@
+# ---------------------------------------------------------
+# Node / TypeScript build artifacts (all services)
+# ---------------------------------------------------------
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# ---------------------------------------------------------
+# Environment & secrets
+# ---------------------------------------------------------
+#.env
+.env.local
+.env.*.local
+
+# ---------------------------------------------------------
+# Logs
+# ---------------------------------------------------------
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+log/
+logs/
+*.log
+
+# ---------------------------------------------------------
+# Mac / OS specific junk
+# ---------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+
+# ---------------------------------------------------------
+# Editor / IDE artifacts
+# ---------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ---------------------------------------------------------
+# Docker & local development volumes
+# ---------------------------------------------------------
+postgres_data/
+infra/
+*mailpit*
+docker-compose.override.yml
+server/prisma/test.db
+
+# ---------------------------------------------------------
+# Dependency locks (optional—depends on team policy)
+# ---------------------------------------------------------
+pnpm-lock.yaml
+yarn.lock

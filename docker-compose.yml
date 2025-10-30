@@ -1,0 +1,82 @@
+services:
+  api-service:
+    container_name: api
+    build: ./server
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    ports:
+      - "${API_PORT}:${API_PORT}"
+    depends_on:
+      - postgres
+      - mailpit
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "-", "${APP_URL}:${API_PORT}/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  scraper-service:
+    container_name: scraper
+    build: ./scraper
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    ports:
+      - "${SCRAPER_PORT}:${SCRAPER_PORT}"
+    depends_on:
+      - postgres
+      - mailpit
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "-", "${APP_URL}:${SCRAPER_PORT}/alive"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  web-frontend:
+    container_name: web
+    build: ./web
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    ports:
+      - "${WEB_PORT}:80"
+    depends_on:
+      - api-service
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "-", "${APP_URL}"]
+      interval: 15s
+      timeout: 4s
+      retries: 5
+
+  postgres:
+    container_name: postgres
+    image: postgres:15
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    container_name: mailpit
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_UI_PORT}:8025"
+      - "${MAILPIT_SMTP_PORT}:1025"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "-", "${APP_URL}:${MAILPIT_UI_PORT}/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  postgres_data:

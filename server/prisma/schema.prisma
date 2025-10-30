@@ -1,0 +1,91 @@
+// Prisma schema for Restaurant Availability Monitor
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  UNAVAILABLE
+  UNKNOWN
+}
+
+model Chain {
+  id        String     @id @default(uuid())
+  name      String     @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  locations Location[]
+
+  @@index([name])
+}
+
+model Location {
+  id           String     @id @default(uuid())
+  chainId      String
+  chain        Chain      @relation(fields: [chainId], references: [id], onDelete: Cascade)
+  platform     String
+  city         String
+  location     String
+  url          String     @unique
+  isActive     Boolean    @default(true)
+  timezone     String @default("UTC")
+  currentStatus AvailabilityStatus @default(UNKNOWN)
+  lastCheckedAt DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  checks       AvailabilityCheck[]
+  alerts       Alert[]
+  openingHours OperatingHour[]
+
+  @@index([platform])
+  @@index([location])
+  @@index([chainId, isActive])
+}
+
+model AvailabilityCheck {
+  id           String              @id @default(uuid())
+  locationId   String
+  location     Location            @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  status       AvailabilityStatus
+  observedAt   DateTime            @default(now())
+  expectedOpen Boolean?
+  httpStatus   Int?
+  durationMs   Int?
+  rawSignal    String?
+
+  @@index([locationId, observedAt])
+  @@index([status])
+}
+
+model Alert {
+  id             String              @id @default(uuid())
+  locationId     String
+  location       Location            @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  triggeredAt    DateTime            @default(now())
+  previousStatus AvailabilityStatus?
+  currentStatus  AvailabilityStatus
+  acknowledgedAt DateTime?
+  emailSent      Boolean             @default(false)
+  note           String?
+
+  @@index([locationId, triggeredAt])
+  @@index([emailSent])
+}
+
+model OperatingHour {
+  id         String   @id @default(uuid())
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  dayOfWeek  Int
+  openTime   String
+  closeTime  String
+
+  @@index([locationId, dayOfWeek])
+}
